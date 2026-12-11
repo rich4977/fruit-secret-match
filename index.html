@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비밀문 과일궁합</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#fff8ef;
+ font-family:sans-serif;
+ color:#513b32;
+}
+#app{
+ max-width:600px;
+ margin:auto;
+ padding:20px;
+ text-align:center;
+}
+h1{color:#9b5945}
+h2{margin-top:25px}
+.card{
+ background:white;
+ border-radius:18px;
+ padding:18px;
+ margin:12px 0;
+ box-shadow:0 3px 12px #00000010;
+}
+button{
+ border:0;
+ border-radius:14px;
+ padding:14px 20px;
+ background:#b66c54;
+ color:white;
+ font-size:16px;
+ cursor:pointer;
+ margin:6px;
+}
+button:disabled{
+ background:#ccc;
+}
+.fruits{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:10px;
+}
+.fruit{
+ background:#fff0e3;
+ color:#513b32;
+ min-height:85px;
+ font-size:18px;
+}
+.selected{
+ border:3px solid #d58b55;
+ background:#ffe0bd;
+}
+.wide{width:100%}
+.character{
+ font-size:75px;
+ display:inline-block;
+ animation:bounce 1.5s infinite;
+}
+.door{
+ font-size:100px;
+ animation:glow 2s infinite alternate;
+}
+@keyframes bounce{
+ 50%{transform:translateY(-10px)}
+}
+@keyframes glow{
+ from{filter:brightness(.8)}
+ to{filter:brightness(1.4)}
+}
+.story{
+ line-height:1.9;
+ background:#fff3df;
+ border-radius:16px;
+ padding:20px;
+ margin:15px 0;
+}
+.small{
+ color:#98796b;
+ font-size:13px;
+}
+.price{
+ font-size:21px;
+ color:#a45b40;
+ font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+<div id="app"></div>
+
+<script>
+const fruits=[
+{name:"사과",id:"apple",emoji:"🍎",
+type:"따뜻하고 솔직한 마음",
+good:"먼저 다가가는 용기와 진심",
+care:"상대방의 속도도 존중하기",
+advice:"마음을 표현하되 기다림도 사랑입니다."},
+
+{name:"딸기",id:"strawberry",emoji:"🍓",
+type:"달콤하고 섬세한 감성",
+good:"작은 배려와 다정한 표현",
+care:"서운함을 혼자 쌓아두지 않기",
+advice:"작은 마음도 솔직하게 전해보세요."},
+
+{name:"복숭아",id:"peach",emoji:"🍑",
+type:"부드럽고 포근한 배려",
+good:"편안함과 따뜻한 이해",
+care:"지나친 양보는 피하기",
+advice:"자신의 마음도 소중히 돌보세요."},
+
+{name:"바나나",id:"banana",emoji:"🍌",
+type:"유쾌하고 자유로운 에너지",
+good:"웃음과 즐거움을 나누는 힘",
+care:"진지한 대화도 놓치지 않기",
+advice:"웃음 뒤에 진심도 함께 전하세요."},
+
+{name:"포도",id:"grape",emoji:"🍇",
+type:"풍성하고 사려 깊은 마음",
+good:"서로의 다름을 이해하는 힘",
+care:"생각이 많아져 표현을 미루지 않기",
+advice:"마음을 나누면 관계도 깊어집니다."},
+
+{name:"오렌지",id:"orange",emoji:"🍊",
+type:"밝고 활기찬 열정",
+good:"함께할 때 살아나는 즐거움",
+care:"상대방의 조용한 시간도 존중하기",
+advice:"밝은 에너지를 따뜻하게 나눠보세요."},
+
+{name:"체리",id:"cherry",emoji:"🍒",
+type:"특별하고 애틋한 감정",
+good:"서로를 특별하게 만드는 매력",
+care:"기대가 커질 때 대화하기",
+advice:"작은 표현이 큰 사랑이 됩니다."},
+
+{name:"키위",id:"kiwi",emoji:"🥝",
+type:"개성 있고 신중한 성격",
+good:"서로 다른 관점에서 배우는 관계",
+care:"다름을 틀림으로 받아들이지 않기",
+advice:"차이를 인정하면 새로운 길이 열립니다."},
+
+{name:"레몬",id:"lemon",emoji:"🍋",
+type:"상큼하고 솔직한 표현",
+good:"답답함을 풀어주는 솔직함",
+care:"말의 온도를 조금 부드럽게 하기",
+advice:"진심은 부드럽게 전할수록 빛납니다."},
+
+{name:"멜론",id:"melon",emoji:"🍈",
+type:"여유롭고 안정적인 마음",
+good:"편안함과 꾸준한 신뢰",
+care:"익숙함 속에서도 표현하기",
+advice:"평범한 하루에도 고마움을 전하세요."},
+
+{name:"수박",id:"watermelon",emoji:"🍉",
+type:"넉넉하고 시원한 마음",
+good:"함께할 때 커지는 편안함",
+care:"상대의 세심한 감정도 살피기",
+advice:"넉넉한 마음에 작은 관심을 더하세요."},
+
+{name:"배",id:"pear",emoji:"🍐",
+type:"차분하고 믿음직한 성격",
+good:"안정감과 책임감",
+care:"속마음을 표현하는 연습하기",
+advice:"말하지 않은 마음도 조금씩 나눠보세요."},
+
+{name:"자두",id:"plum",emoji:"🟣",
+type:"감각적이고 독특한 매력",
+good:"새로운 경험과 신선한 자극",
+care:"감정이 달라질 때 솔직하게 알리기",
+advice:"서로의 개성을 즐겨보세요."}
+];
+
+const plans=[
+{name:"나만의 비밀문",price:1900},
+{name:"기본 궁합의 문",price:2900},
+{name:"깊은 궁합의 문",price:3900},
+{name:"프리미엄 비밀문",price:5900}
+];
+
+let data=JSON.parse(
+ localStorage.getItem("fruitSecret")||
+ '{"a":"","b":"","stage":"home"}'
+);
+
+function save(){
+ localStorage.setItem("fruitSecret",JSON.stringify(data));
+}
+
+function getFruit(id){
+ return fruits.find(f=>f.id===id);
+}
+
+function pairKey(){
+ return data.a+"__"+data.b;
+}
+
+function result(){
+ const a=getFruit(data.a);
+ const b=getFruit(data.b);
+
+ return {
+ title:a.name+"과 "+b.name+"이 만난 비밀 이야기",
+ good:a.name+"의 "+a.good+"과 "+b.name+"의 "+b.good+
+ "이 만나 서로에게 특별한 힘이 될 수 있습니다.",
+ care:a.name+"은 "+a.care+
+ ". "+b.name+"은 "+b.care+". 서로의 차이를 이해해 보세요.",
+ advice:a.advice+" "+b.advice
+ };
+}
+
+function render(){
+ const app=document.getElementById("app");
+
+ if(data.stage==="home"){
+ app.innerHTML=`
+ <h1>🍎 비밀문 과일궁합 🍓</h1>
+ <div class="card">
+ <div style="font-size:75px">🍎💕🍓</div>
+ <h2>두 사람만의 특별한 비밀문</h2>
+ <p>두 과일 캐릭터가 만나 펼치는<br>
+ 특별한 관계 이야기</p>
+ <button class="wide" onclick="start()">우리 둘의 궁합 시작</button>
+ </div>
+ <p class="small">재미와 대화를 위한 오락용 콘텐츠입니다.</p>`;
+ }
+
+ if(data.stage==="chooseA"||data.stage==="chooseB"){
+ let first=data.stage==="chooseA";
+ app.innerHTML=`
+ <h2>${first?"나의":"상대방의"} 과일 선택</h2>
+ <p>마음에 드는 과일 캐릭터를 골라주세요.</p>
+ <div class="fruits">
+ ${fruits.map(f=>`
+ <button class="fruit" onclick="choose('${f.id}')">
+ <div style="font-size:32px">${f.emoji}</div>
+ ${f.name}
+ </button>`).join("")}
+ </div>
+ <div class="card">
+ 나의 과일: ${getFruit(data.a)?.name||"미선택"}<br>
+ 상대방 과일: ${getFruit(data.b)?.name||"미선택"}
+ </div>
+ <button onclick="home()">처음으로</button>`;
+ }
+
+ if(data.stage==="hand"){
+ const a=getFruit(data.a),b=getFruit(data.b);
+ app.innerHTML=`
+ <h2>두 과일이 만났어요!</h2>
+ <div class="card">
+ <span class="character">${a.emoji}</span>
+ <span style="font-size:35px">💕</span>
+ <span class="character">${b.emoji}</span>
+ <h2>${a.name} × ${b.name}</h2>
+ <p>두 캐릭터가 손을 잡았습니다.</p>
+ <p>함께 비밀문을 향해 걸어갑니다.</p>
+ </div>
+ <button class="wide" onclick="go('door')">손잡고 비밀문 들어가기</button>`;
+ }
+
+ if(data.stage==="door"){
+ app.innerHTML=`
+ <h2>비밀의 문 앞에 도착했어요</h2>
+ <div class="door">🚪✨</div>
+ <div class="story">
+ 두 과일이 함께 문 앞에 섰습니다.<br>
+ 이제 두 사람만의 비밀 이야기가 시작됩니다.
+ </div>
+ <button class="wide" onclick="go('treasure')">비밀문 열기</button>`;
+ }
+
+ if(data.stage==="treasure"){
+ app.innerHTML=`
+ <h2>비밀 보물창고</h2>
+ <div class="door">🏰💎</div>
+ <div class="story">
+ 오래 기다린 두 과일에게<br>
+ 특별한 이야기가 담긴 보물상자가 나타났습니다.
+ </div>
+ <button class="wide" onclick="go('free')">보물상자 열기</button>`;
+ }
+
+ if(data.stage==="free"){
+ const a=getFruit(data.a),b=getFruit(data.b);
+ const r=result();
+ app.innerHTML=`
+ <h2>${a.name} × ${b.name}</h2>
+ <div style="font-size:60px">${a.emoji}💕${b.emoji}</div>
+ <div class="card">
+ <h2>${r.title}</h2>
+ <h3>💗 잘 맞는 점</h3>
+ <p>${r.good}</p>
+ <h3>🌱 서로 이해할 점</h3>
+ <p>${r.care}</p>
+ <h3>💌 두 사람을 위한 한마디</h3>
+ <p>${r.advice}</p>
+ </div>
+ <button class="wide" onclick="go('products')">상세 리포트 보기</button>
+ <button onclick="share()">결과 공유하기</button>
+ <button onclick="go('exit')">비밀창고 나가기</button>`;
+ }
+
+ if(data.stage==="products"){
+ app.innerHTML=`
+ <h2>💎 궁합 보물상자 선택</h2>
+ <p>선택 조합: ${getFruit(data.a).name} × ${getFruit(data.b).name}</p>
+ ${plans.map((p,i)=>`
+ <div class="card">
+ <h3>${p.name}</h3>
+ <div class="price">${p.price.toLocaleString()}원</div>
+ <button onclick="selectPlan(${i})">상품 선택</button>
+ </div>`).join("")}
+ <p class="small">현재 실제 결제는 연결되지 않았습니다.</p>
+ <button onclick="go('free')">이전으로</button>`;
+ }
+
+ if(data.stage==="checkout"){
+ const p=plans[data.plan];
+ app.innerHTML=`
+ <h2>결제 정보 확인</h2>
+ <div class="card">
+ <h3>${p.name}</h3>
+ <p>선택 조합: ${getFruit(data.a).name} × ${getFruit(data.b).name}</p>
+ <div class="price">${p.price.toLocaleString()}원</div>
+ <p>결제 기능 준비 중</p>
+ </div>
+ <button class="wide" disabled>결제 준비 중</button>
+ <button onclick="go('products')">상품 다시 선택</button>`;
+ }
+
+ if(data.stage==="exit"){
+ app.innerHTML=`
+ <h2>비밀창고에서 나왔습니다</h2>
+ <div class="door">🌸🚪🌸</div>
+ <p>두 과일의 특별한 이야기를 간직하세요.</p>
+ <button class="wide" onclick="home()">처음으로 돌아가기</button>`;
+ }
+}
+
+function start(){
+ data.a="";
+ data.b="";
+ go("chooseA");
+}
+
+function choose(id){
+ if(data.stage==="chooseA"){
+ data.a=id;
+ go("chooseB");
+ }else{
+ data.b=id;
+ go("hand");
+ }
+}
+
+function go(stage){
+ data.stage=stage;
+ save();
+ render();
+}
+
+function home(){
+ data.stage="home";
+ save();
+ render();
+}
+
+function selectPlan(i){
+ data.plan=i;
+ go("checkout");
+}
+
+function share(){
+ const text="우리의 과일궁합: "+
+ getFruit(data.a).name+" × "+getFruit(data.b).name+
+ "\n비밀문 과일궁합에서 확인해 보세요!";
+ if(navigator.share){
+ navigator.share({title:"우리의 과일궁합",text:text})
+ .catch(()=>{});
+ }else{
+ navigator.clipboard?.writeText(text);
+ alert("공유 문구를 복사했습니다.");
+ }
+}
+
+render();
+</script>
+</body>
+</html>
