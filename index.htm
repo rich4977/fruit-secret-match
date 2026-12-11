@@ -199,20 +199,41 @@ function getFruit(id){
 function pairKey(){
  return data.a+"__"+data.b;
 }
+function hasBatchim(text){
+ const last=text.charCodeAt(text.length-1)-0xAC00;
+ return last>=0 && last<=11171 && last%28!==0;
+}
 
 function result(){
  const a=getFruit(data.a);
  const b=getFruit(data.b);
 
+ if(!a || !b){
+  return {
+   title:"과일을 선택해 주세요",
+   good:"",
+   care:"",
+   advice:""
+  };
+ }
+
  return {
- title:a.name+"과 "+b.name+"이 만난 비밀 이야기",
- good:a.name+"의 "+a.good+"과 "+b.name+"의 "+b.good+
- "이 만나 서로에게 특별한 힘이 될 수 있습니다.",
- care:a.name+"은 "+a.care+
- ". "+b.name+"은 "+b.care+". 서로의 차이를 이해해 보세요.",
- advice:a.advice+" "+b.advice
+  title:a.name+(hasBatchim(a.name)?"과":"와")+" "+
+  b.name+(hasBatchim(b.name)?"이":"가")+" 만난 비밀 이야기",
+good:a.name+"의 "+a.good+(hasBatchim(a.good)?"과":"와")+" "+
+b.name+"의 "+b.good+
+(hasBatchim(b.good)?"이":"가")+
+
+  " 만나 서로에게 특별한 힘이 될 수 있습니다.",
+
+  care:a.name+(hasBatchim(a.name)?"은":"는")+" "+a.care+
+  ". "+b.name+(hasBatchim(b.name)?"은":"는")+" "+
+  b.care+". 서로의 차이를 이해해 보세요.",
+
+  advice:a.advice+" "+b.advice
  };
 }
+
 
 function render(){
  const app=document.getElementById("app");
